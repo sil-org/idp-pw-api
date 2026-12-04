@@ -105,6 +105,23 @@ class MethodCest extends BaseCest
         $I->seeResponseCodeIs(200);
     }
 
+    public function createMethodMatchingPrimaryEmail(ApiTester $I)
+    {
+        $I->wantTo('check response when creating a method that matches the primary email address');
+        $I->setCookie('access_token', 'user1', parent::getCookieConfig());
+        $I->sendPOST('/method', ['type' => 'email','value' => 'first_last@organization.org']);
+        $I->seeResponseCodeIs(409);
+    }
+
+    public function createMethodMatchingPrimaryEmailDifferentCase(ApiTester $I)
+    {
+        $I->wantTo('check response when creating a method that matches the primary email address'
+            . ' with different letter case');
+        $I->setCookie('access_token', 'user1', parent::getCookieConfig());
+        $I->sendPOST('/method', ['type' => 'email','value' => 'First_Last@Organization.ORG']);
+        $I->seeResponseCodeIs(409);
+    }
+
     public function createMethodForResetForbidden(ApiTester $I)
     {
         $I->wantTo('check response for authenticated POST request to method for a user with'
