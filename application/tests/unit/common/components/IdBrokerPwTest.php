@@ -137,29 +137,6 @@ class IdBrokerPwTest extends TestCase
         $idbroker->set('10161', 'newPassword');
     }
 
-    public function testIsLocked()
-    {
-        $idbroker = $this->getIdBrokerForTest([
-            '10161' => [
-                'locked' => 'yes',
-                'password' => [
-                    'created_utc' => time(),
-                    'expires_on' => time(),
-                ],
-            ],
-            '10162' => [
-                'locked' => 'no',
-                'password' => [
-                    'created_utc' => time(),
-                    'expires_on' => time(),
-                ],
-            ],
-        ]);
-
-        $this->assertTrue($idbroker->isLocked('10161'));
-        $this->assertFalse($idbroker->isLocked('10162'));
-    }
-
     public function testAssessPassword()
     {
         $idbroker = $this->getIdBrokerForTest([

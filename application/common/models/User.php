@@ -440,29 +440,6 @@ class User implements IdentityInterface, Arrayable
     }
 
     /**
-     * Is user account locked?
-     * @return bool
-     */
-    public function isLocked(): bool
-    {
-        /** @var PasswordStoreInterface $passwordStore */
-        $passwordStore = \Yii::$app->passwordStore;
-
-        try {
-            $isLocked = $passwordStore->isLocked($this->employee_id);
-        } catch (\Exception $e) {
-            \Yii::error([
-                'action' => 'isLocked',
-                'status' => 'error',
-                'message' => $e->getMessage(),
-            ]);
-            return true;
-        }
-
-        return $isLocked;
-    }
-
-    /**
      * @param string $newPassword
      * @throws \Exception
      * @throws \yii\web\BadRequestHttpException

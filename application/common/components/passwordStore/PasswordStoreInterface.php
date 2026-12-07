@@ -38,14 +38,6 @@ interface PasswordStoreInterface
     public function assess($employeeId, $password);
 
     /**
-     * Is user account locked?
-     * @param string $employeeId
-     * @return bool
-     * @throws \common\components\passwordStore\UserNotFoundException
-     */
-    public function isLocked(string $employeeId): bool;
-
-    /**
      * Get name of passwordStore suitable for display in the user interface.
      * @return string
      */

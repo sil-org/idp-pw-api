@@ -269,11 +269,6 @@ class Google extends Component implements PasswordStoreInterface
         return UserPasswordMeta::create('', '');
     }
 
-    public function isLocked(string $employeeId): bool
-    {
-        return false;
-    }
-
     /**
      * Assess a potential new password for a user
      * @param string $employeeId

@@ -102,23 +102,6 @@ class IdBroker extends Component implements PasswordStoreInterface
     }
 
     /**
-     * @param string $employeeId
-     * @return bool
-     * @throws ServiceException
-     * @throws UserNotFoundException
-     */
-    public function isLocked(string $employeeId): bool
-    {
-        try {
-            $this->getUser($employeeId);
-        } catch (AccountLockedException $e) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * @param $employeeId
      * @return array|null
      * @throws ServiceException
