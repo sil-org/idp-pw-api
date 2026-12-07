@@ -159,21 +159,6 @@ class Multiple extends Component implements PasswordStoreInterface
     }
 
     /**
-     * @param string $employeeId
-     * @return bool
-     * @throws UserNotFoundException
-     */
-    public function isLocked(string $employeeId): bool
-    {
-        foreach ($this->passwordStores as $passwordStore) {
-            if ($passwordStore->isLocked($employeeId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * Assess a potential new password for a user
      * @param string $employeeId
      * @param string $password

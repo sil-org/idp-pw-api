@@ -63,11 +63,6 @@ class Component implements PasswordStoreInterface
         ]);
     }
 
-    public function isLocked(string $employeeId): bool
-    {
-        return false;
-    }
-
     public function assess($employeeId, $password): bool
     {
         return true;
