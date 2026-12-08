@@ -8,7 +8,8 @@ testunit: composer broker
 	docker compose run --rm unittest
 
 testapi:
-	docker compose kill broker
+	# Start from a fresh database so the broker's test-data migration runs again
+	docker compose rm --force --stop --volumes broker broker-db
 	docker compose up -d broker
 	docker compose run --rm apitest
 
