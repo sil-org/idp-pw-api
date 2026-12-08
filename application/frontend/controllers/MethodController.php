@@ -121,7 +121,7 @@ class MethodController extends BaseRestController
 
         $employeeId = \Yii::$app->user->identity->employee_id;
 
-        if (\Yii::$app->user->identity->email == $value) {
+        if (mb_strtolower(\Yii::$app->user->identity->email ?? '') === mb_strtolower($value)) {
             throw new ConflictHttpException(
                 \Yii::t('app', 'Method.EmailReuseError'),
                 1550138424
