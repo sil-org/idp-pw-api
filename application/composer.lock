@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "14e2116fed0f82353a4e3e3ad8c08c6d",
+    "content-hash": "8d5abfcaf70eda25578f0920ac17d567",
     "packages": [
         {
             "name": "behat/gherkin",
@@ -8012,16 +8012,16 @@
         },
         {
             "name": "sil-org/idp-id-broker-php-client",
-            "version": "4.15.0",
+            "version": "4.15.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sil-org/idp-id-broker-php-client.git",
-                "reference": "93f7cb24a0cfff45f78068fdb00f17dd764bd120"
+                "reference": "df455b7fef63b603af47580048c0529116c15db5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sil-org/idp-id-broker-php-client/zipball/93f7cb24a0cfff45f78068fdb00f17dd764bd120",
-                "reference": "93f7cb24a0cfff45f78068fdb00f17dd764bd120",
+                "url": "https://api.github.com/repos/sil-org/idp-id-broker-php-client/zipball/df455b7fef63b603af47580048c0529116c15db5",
+                "reference": "df455b7fef63b603af47580048c0529116c15db5",
                 "shasum": ""
             },
             "require": {
@@ -8061,10 +8061,10 @@
             ],
             "support": {
                 "issues": "https://github.com/sil-org/idp-id-broker-php-client/issues",
-                "source": "https://github.com/sil-org/idp-id-broker-php-client/tree/4.15.0"
+                "source": "https://github.com/sil-org/idp-id-broker-php-client/tree/4.15.2"
             },
-            "time": "2026-11-12T05:42:58+00:00",
-            "published-time": "2026-11-12T05:45:43+00:00"
+            "time": "2026-12-11T02:41:52+00:00",
+            "published-time": "2026-12-11T02:43:11+00:00"
         },
         {
             "name": "sil-org/php-env",
