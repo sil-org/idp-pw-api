@@ -1,5 +1,7 @@
 <?php
 
+use common\helpers\SentryHelper;
+use common\helpers\Utils;
 use Sentry\Event;
 use Sil\JsonLog\target\EmailServiceTarget;
 use Sil\JsonLog\target\JsonStreamTarget;
@@ -68,7 +70,7 @@ $logPrefix = function () use ($version) {
         $prefixData['id'] = $userId;
         $prefixData['ip'] = $request->getUserIP();
         $prefixData['method'] = $request->getMethod();
-        $prefixData['url'] = $request->getUrl();
+        $prefixData['url'] = Utils::redactUrl($request->getUrl());
     } elseif ($request instanceof \yii\console\Request) {
         $prefixData['id'] = '(console)';
     }
@@ -148,7 +150,7 @@ return [
                         // Try to get requested url and method
                         try {
                             $request = \Yii::$app->request;
-                            $prefixData['url'] = $request->getUrl();
+                            $prefixData['url'] = Utils::redactUrl($request->getUrl());
                             $prefixData['method'] = $request->getMethod();
                         } catch (\Exception $e) {
                             $prefixData['url'] = 'not available';
@@ -183,6 +185,7 @@ return [
                         'max_request_body_size' => 'never', // never send request bodies
                         'before_send' => function (Event $event) use ($idpName): ?Event {
                             $event->setExtra(['idp' => $idpName]);
+                            SentryHelper::redactRequest($event);
                             return $event;
                         },
                     ],

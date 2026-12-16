@@ -16,6 +16,27 @@ class UtilsTest extends Test
         }
     }
 
+    public function testRedactUrl()
+    {
+        $uuid = '0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9';
+        $cases = [
+            "/reset/$uuid/validate" => '/reset/[redacted]/validate',
+            "/reset/$uuid?a=b" => '/reset/[redacted]?a=b',
+            "cURL error 7: Failed to connect (see https://curl.se) for http://broker/reset/$uuid/verify"
+                => 'cURL error 7: Failed to connect (see https://curl.se) for http://broker/reset/[redacted]/verify',
+            "/auth/login?invite=$uuid" => '/auth/login?invite=[redacted]',
+            "/auth/login?ReturnTo=%2Fa&invite=$uuid&ReturnToOnError=%2Fb"
+                => '/auth/login?ReturnTo=%2Fa&invite=[redacted]&ReturnToOnError=%2Fb',
+            "invite=$uuid&ReturnTo=%2Fa" => 'invite=[redacted]&ReturnTo=%2Fa',
+            '/reset' => '/reset',
+            '/auth/login?ReturnTo=%2Fprofile' => '/auth/login?ReturnTo=%2Fprofile',
+        ];
+
+        foreach ($cases as $url => $expected) {
+            $this->assertSame($expected, Utils::redactUrl($url));
+        }
+    }
+
     public function testIsValidIpAddress()
     {
         $this->assertTrue(Utils::isValidIpAddress('127.0.0.1'));

@@ -7,6 +7,7 @@ use common\helpers\Utils;
 use common\models\User;
 use Exception;
 use frontend\components\BaseRestController;
+use GuzzleHttp\Command\Exception\CommandException;
 use Sil\Idp\IdBroker\Client\IdBrokerClient;
 use Sil\Idp\IdBroker\Client\ServiceException;
 use Yii;
@@ -117,6 +118,10 @@ class ResetController extends BaseRestController
             $brokerResponse = $this->idBrokerClient->verifyReset($uuid);
         } catch (ServiceException $e) {
             throw new HttpException($e->httpStatusCode);
+        } catch (CommandException $e) {
+            // The message contains the broker URL, which includes the uuid. Don't chain the original exception because
+            // its message would be logged too.
+            throw new Exception(Utils::redactUrl($e->getMessage()), 1797408000);
         }
 
         $user = User::findOrCreate(null, null, $brokerResponse['employee_id']);
