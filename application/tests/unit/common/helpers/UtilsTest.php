@@ -28,6 +28,12 @@ class UtilsTest extends Test
             "/auth/login?ReturnTo=%2Fa&invite=$uuid&ReturnToOnError=%2Fb"
                 => '/auth/login?ReturnTo=%2Fa&invite=[redacted]&ReturnToOnError=%2Fb',
             "invite=$uuid&ReturnTo=%2Fa" => 'invite=[redacted]&ReturnTo=%2Fa',
+            "/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fpassword%2Freset%2F$uuid%2Fverify%2F0&a=b"
+                => '/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fpassword%2Freset%2F[redacted]&a=b',
+            "/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fprofile%2Fintro%3Finvite%3D$uuid&a=b"
+                => '/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fprofile%2Fintro%3Finvite%3D[redacted]&a=b',
+            "/auth/login?ReturnTo=%2fintro%3fa%3db%26invite%3d$uuid"
+                => '/auth/login?ReturnTo=%2fintro%3fa%3db%26invite%3d[redacted]',
             '/reset' => '/reset',
             '/auth/login?ReturnTo=%2Fprofile' => '/auth/login?ReturnTo=%2Fprofile',
         ];
