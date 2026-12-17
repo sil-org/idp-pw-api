@@ -16,6 +16,33 @@ class UtilsTest extends Test
         }
     }
 
+    public function testRedactUrl()
+    {
+        $uuid = '0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9';
+        $cases = [
+            "/reset/$uuid/validate" => '/reset/[redacted]/validate',
+            "/reset/$uuid?a=b" => '/reset/[redacted]?a=b',
+            "cURL error 7: Failed to connect (see https://curl.se) for http://broker/reset/$uuid/verify"
+                => 'cURL error 7: Failed to connect (see https://curl.se) for http://broker/reset/[redacted]/verify',
+            "/auth/login?invite=$uuid" => '/auth/login?invite=[redacted]',
+            "/auth/login?ReturnTo=%2Fa&invite=$uuid&ReturnToOnError=%2Fb"
+                => '/auth/login?ReturnTo=%2Fa&invite=[redacted]&ReturnToOnError=%2Fb',
+            "invite=$uuid&ReturnTo=%2Fa" => 'invite=[redacted]&ReturnTo=%2Fa',
+            "/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fpassword%2Freset%2F$uuid%2Fverify%2F0&a=b"
+                => '/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fpassword%2Freset%2F[redacted]&a=b',
+            "/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fprofile%2Fintro%3Finvite%3D$uuid&a=b"
+                => '/auth/login?ReturnTo=https%3A%2F%2Fui%2F%23%2Fprofile%2Fintro%3Finvite%3D[redacted]&a=b',
+            "/auth/login?ReturnTo=%2fintro%3fa%3db%26invite%3d$uuid"
+                => '/auth/login?ReturnTo=%2fintro%3fa%3db%26invite%3d[redacted]',
+            '/reset' => '/reset',
+            '/auth/login?ReturnTo=%2Fprofile' => '/auth/login?ReturnTo=%2Fprofile',
+        ];
+
+        foreach ($cases as $url => $expected) {
+            $this->assertSame($expected, Utils::redactUrl($url));
+        }
+    }
+
     public function testIsValidIpAddress()
     {
         $this->assertTrue(Utils::isValidIpAddress('127.0.0.1'));

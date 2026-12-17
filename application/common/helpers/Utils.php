@@ -18,6 +18,24 @@ class Utils
     public const UID_REGEX = '[a-zA-Z0-9_\-]{32}';
 
     /**
+     * Remove secrets from a URL, or from text containing URLs, so it can be logged. A reset's uuid and a new user's
+     * invite code are the secrets in emailed links. The uuid stays usable if the request to validate it fails, and an
+     * invite code stays usable until the user has a password. Either can also be in a percent-encoded URL, such as a
+     * ReturnTo parameter.
+     */
+    public static function redactUrl(string $text): string
+    {
+        return preg_replace(
+            [
+                '#((?:/|%2F)reset(?:/|%2F))[^/?&\#\s]+#i',
+                '/((?:^|[?&]|%3F|%26)invite(?:=|%3D))[^&#\s]+/i',
+            ],
+            '$1[redacted]',
+            $text
+        );
+    }
+
+    /**
      * @param integer|string|null $time time as unix timestamp or mysql datetime. If omitted,
      *        the current time is used.
      * @return int
