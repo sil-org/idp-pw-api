@@ -25,12 +25,10 @@ Backend API for Identity Provider Password Management
 4. Setup environment variable for ```COMPOSER_CONFIG_FILE``` with the full system path
    to your composer config.json file, for example: ```/home/my/.composer/config.json```.
    This will allow the composer container to use your github auth token when pulling dependencies.
-5. (OPTIONAL) Copy ```application/common/config/local.php.dist``` to ```application/common/config/local.php```
-   and update with appropriate settings
-6. Follow operating system specific steps below
-7. You should be able to access the API using a REST client or your browser
+5. Follow operating system specific steps below
+6. You should be able to access the API using a REST client or your browser
    at http://idp-pw-api.local:51155.
-8. You'll probably also want the web interface for this application which you can
+7. You'll probably also want the web interface for this application which you can
    clone at <https://github.com/sil-org/idp-profile-ui>
 
 ## Configuration
@@ -88,8 +86,9 @@ from [\yii\base\Component](http://www.yiiframework.com/doc-2.0/guide-structure-a
 can be configured in the ```components``` section of the application configuration. This also allows them to be accessed
 via ```\Yii::$app->componentId```. While each component has a defined interface for methods to implement, what
 properties it needs for configuration are up to each implementation as appropriate.
-See [our common/config/local.php.dist](https://github.com/sil-org/idp-pw-api/blob/main/application/common/config/local.php.dist)
-for examples of configurations.
+The included components are configured with environment variables, documented in
+[local.env.dist](local.env.dist). Settings that have no environment variable can be overridden in
+`application/common/config/local.php`, which is merged over the common config when present.
 
 ### Authentication Component
 
@@ -138,28 +137,35 @@ Password store component for IdP PW API that uses Google as the backend.
    `https://www.googleapis.com/auth/admin.directory.user`
 7. Set up a delegated admin account in Google Apps, authorized to make changes
    to users. You will use that email address as the value for an env. var.
-8. See the `local.env.dist` file to know what environment variables to provide
-   when using this component.
+8. Set the `PASSWORDSTORE_GOOGLE_*` environment variables described in
+   `local.env.dist`. For `PASSWORDSTORE_GOOGLE_jsonAuthString`, use the contents
+   of the JSON file you saved in step 4, on one line (e.g. `jq -c . key.json`).
+   Or make that file available to the container and give its path in
+   `PASSWORDSTORE_GOOGLE_jsonAuthFilePath`.
+
+The Google password store is used only together with ID Broker: when any
+`PASSWORDSTORE_GOOGLE_*` variable is set, passwords are set in ID Broker and
+then in Google. `PASSWORDSTORE_CLASS` must then be unset or set to the ID Broker
+password store.
 
 #### Example Configuration
 
-    $googlePasswordStore = new GooglePasswordStore([
-        
-        // Required config fields (dummy values are shown here):
-        'applicationName' => 'Name of Your Application',
-        'delegatedAdminEmail' => 'some_admin@yourgoogledomain.com',
-        
-        // You must provide one of these two fields:
-        'jsonAuthConfigBase64' => '...', // A base64-encoded string of the JSON
-                                         // auth file provided by Google.
-        'jsonAuthFilePath' => '/somewhere/in/your/filesystem/google-auth.json',
-        
-        // Optional config fields (current defaults are shown here):
-        'emailFieldName' => 'email',
-        'employeeIdFieldName' => 'employee_id',
-        'userActiveRecordClass' => '\common\models\User',
-        'displayName' => 'Google Workspace',
-    ]);
+    # Required config fields (dummy values are shown here):
+    PASSWORDSTORE_GOOGLE_applicationName=Name of Your Application
+    PASSWORDSTORE_GOOGLE_delegatedAdminEmail=some_admin@yourgoogledomain.com
+
+    # You must provide one of these two fields:
+    # The contents of the JSON auth file provided by Google
+    PASSWORDSTORE_GOOGLE_jsonAuthString={"type":"service_account",...}
+    PASSWORDSTORE_GOOGLE_jsonAuthFilePath=/somewhere/in/your/filesystem/google-auth.json
+
+    # Optional config fields (current defaults are shown here):
+    PASSWORDSTORE_GOOGLE_searchDomain=
+    PASSWORDSTORE_GOOGLE_displayName=Google
+    PASSWORDSTORE_IDBROKER_displayName=ID Broker
+
+The JSON key is a secret: store it as a SecureString when using
+AWS Parameter Store.
 
 For details about what each of those fields is used for, see the documenting
 comments in the `/application/common/components/passwordStore/Google.php` file.

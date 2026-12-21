@@ -16,8 +16,6 @@ pluggable "components" (see Architecture below), and pairs with a separate front
 - Set `DOCKER_UIDGID="$(id -u):$(id -g)"` so containers write files as your user.
 - Set `COMPOSER_CONFIG_FILE` to your local `composer` `config.json` path (needed for the private
   GitHub composer auth token when pulling deps).
-- Optionally copy `application/common/config/local.php.dist` to
-  `application/common/config/local.php` for local overrides.
 - Add `127.0.0.1 idp-pw-api.local` to `/etc/hosts`.
 
 ## Commands

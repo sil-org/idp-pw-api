@@ -2,8 +2,12 @@
 
 namespace tests\unit\common\helpers;
 
+use common\components\passwordStore\Google;
+use common\components\passwordStore\IdBroker;
+use common\components\passwordStore\Multiple;
 use common\helpers\Utils;
 use Sil\Codeception\TestCase\Test;
+use yii\base\InvalidConfigException;
 
 class UtilsTest extends Test
 {
@@ -108,5 +112,80 @@ class UtilsTest extends Test
         $timestamp = 1468865838;
 
         $this->assertEquals($expected, Utils::getDatetime($timestamp));
+    }
+
+    private const GOOGLE_CONFIG = [
+        'applicationName' => 'Test IdP',
+        'delegatedAdminEmail' => 'admin@example.org',
+        'jsonAuthString' => '{}',
+        'searchDomain' => 'example.org',
+    ];
+
+    public function testGetPasswordStoreConfigIdBrokerOnly()
+    {
+        $this->assertEquals(
+            ['class' => IdBroker::class],
+            Utils::getPasswordStoreConfig(IdBroker::class, [], [])
+        );
+        $this->assertEquals(
+            ['class' => IdBroker::class, 'displayName' => 'Identity'],
+            Utils::getPasswordStoreConfig('\\' . IdBroker::class, ['displayName' => 'Identity'], [])
+        );
+    }
+
+    public function testGetPasswordStoreConfigOtherClass()
+    {
+        $this->assertEquals(
+            ['class' => 'tests\\mock\\passwordstore\\Component'],
+            Utils::getPasswordStoreConfig('tests\\mock\\passwordstore\\Component', ['displayName' => 'Identity'], [])
+        );
+    }
+
+    public function testGetPasswordStoreConfigWithGoogle()
+    {
+        $this->assertEquals(
+            [
+                'class' => Multiple::class,
+                'passwordStoresConfig' => [
+                    ['class' => IdBroker::class, 'displayName' => 'Identity'],
+                    array_merge(['class' => Google::class], self::GOOGLE_CONFIG),
+                ],
+            ],
+            Utils::getPasswordStoreConfig(IdBroker::class, ['displayName' => 'Identity'], self::GOOGLE_CONFIG)
+        );
+    }
+
+    public function testGetPasswordStoreConfigIgnoresEmptyValues()
+    {
+        $this->assertEquals(
+            ['class' => IdBroker::class],
+            Utils::getPasswordStoreConfig(
+                IdBroker::class,
+                ['displayName' => null],
+                ['applicationName' => null, 'searchDomain' => null]
+            )
+        );
+    }
+
+    public function testGetPasswordStoreConfigGoogleWithOtherClass()
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionCode(1797838655);
+        Utils::getPasswordStoreConfig(Google::class, [], self::GOOGLE_CONFIG);
+    }
+
+    public function testGetPasswordStoreConfigGoogleMissingRequired()
+    {
+        foreach (['applicationName', 'delegatedAdminEmail'] as $required) {
+            $config = self::GOOGLE_CONFIG;
+            unset($config[$required]);
+            try {
+                Utils::getPasswordStoreConfig(IdBroker::class, [], $config);
+                $this->fail("No exception for missing $required");
+            } catch (InvalidConfigException $e) {
+                $this->assertEquals(1797838656, $e->getCode());
+                $this->assertStringContainsString("PASSWORDSTORE_GOOGLE_$required", $e->getMessage());
+            }
+        }
     }
 }
