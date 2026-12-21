@@ -39,8 +39,26 @@ class Google extends Component implements PasswordStoreInterface
      */
     public $employeeIdFieldName = 'employee_id';
 
-    public $jsonAuthConfigBase64 = null;
+    /**
+     * The JSON auth credentials from Google, as a string. Give this or $jsonAuthFilePath.
+     *
+     * @var string|null
+     */
+    public $jsonAuthString = null;
+
+    /**
+     * The path to the JSON auth file from Google. Give this or $jsonAuthString.
+     *
+     * @var string|null
+     */
     public $jsonAuthFilePath = null;
+
+    /**
+     * Deprecated: use $jsonAuthString. The JSON auth credentials from Google, base64-encoded.
+     *
+     * @var string|null
+     */
+    public $jsonAuthConfigBase64 = null;
 
     protected $authConfig = null;
 
@@ -64,7 +82,9 @@ class Google extends Component implements PasswordStoreInterface
 
     public function init()
     {
-        if (! empty($this->jsonAuthConfigBase64)) {
+        if (! empty($this->jsonAuthString)) {
+            $jsonAuthConfig = $this->jsonAuthString;
+        } elseif (! empty($this->jsonAuthConfigBase64)) {
             $jsonAuthConfig = \base64_decode($this->jsonAuthConfigBase64);
         } elseif (! empty($this->jsonAuthFilePath)) {
             if (! file_exists($this->jsonAuthFilePath)) {
@@ -79,7 +99,7 @@ class Google extends Component implements PasswordStoreInterface
         if (empty($jsonAuthConfig)) {
             throw new InvalidArgumentException(
                 'No JSON auth config was provided. Please provide either a '
-                . 'jsonAuthFilePath or a jsonAuthConfigBase64.',
+                . 'jsonAuthString or a jsonAuthFilePath.',
                 1498056435
             );
         } else {

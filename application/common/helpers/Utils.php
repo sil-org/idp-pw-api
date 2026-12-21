@@ -2,7 +2,11 @@
 
 namespace common\helpers;
 
+use common\components\passwordStore\Google;
+use common\components\passwordStore\IdBroker;
+use common\components\passwordStore\Multiple;
 use ReCaptcha\ReCaptcha;
+use yii\base\InvalidConfigException;
 use ReCaptcha\RequestMethod\CurlPost as ReCaptchaCurlPost;
 use yii\base\Security;
 use yii\helpers\Json;
@@ -16,6 +20,62 @@ class Utils
     public const FRIENDLY_DT_FORMAT = 'l F j, Y g:iA T';
     public const DT_ISO8601 = 'Y-m-d\TH:i:s\Z';
     public const UID_REGEX = '[a-zA-Z0-9_\-]{32}';
+
+    /**
+     * Build the passwordStore component config. With no Google config, this is the store named by PASSWORDSTORE_CLASS,
+     * configured by $idBrokerStoreConfig if that store is ID Broker. With Google config, it is a Multiple store that
+     * writes to ID Broker and then to Google. Google is not supported by itself.
+     *
+     * @param string $passwordStoreClass from PASSWORDSTORE_CLASS
+     * @param array $idBrokerStoreConfig from PASSWORDSTORE_IDBROKER_* env vars
+     * @param array $googleStoreConfig from PASSWORDSTORE_GOOGLE_* env vars
+     * @return array
+     */
+    public static function getPasswordStoreConfig(
+        string $passwordStoreClass,
+        array $idBrokerStoreConfig,
+        array $googleStoreConfig
+    ): array {
+        // Env vars that are set but empty come through as null. Drop them, so that they keep a property's default
+        // value and don't turn on the Google store.
+        $isSet = fn($value) => $value !== null;
+        $idBrokerStoreConfig = array_filter($idBrokerStoreConfig, $isSet);
+        $googleStoreConfig = array_filter($googleStoreConfig, $isSet);
+
+        $isIdBroker = ltrim($passwordStoreClass, '\\') === IdBroker::class;
+
+        if (empty($googleStoreConfig)) {
+            if (!$isIdBroker) {
+                return ['class' => $passwordStoreClass];
+            }
+            return array_merge(['class' => IdBroker::class], $idBrokerStoreConfig);
+        }
+
+        if (!$isIdBroker) {
+            throw new InvalidConfigException(
+                'PASSWORDSTORE_GOOGLE_* requires PASSWORDSTORE_CLASS to be unset or ID Broker, not '
+                . $passwordStoreClass,
+                1797838655
+            );
+        }
+
+        foreach (['applicationName', 'delegatedAdminEmail'] as $required) {
+            if (empty($googleStoreConfig[$required])) {
+                throw new InvalidConfigException(
+                    "PASSWORDSTORE_GOOGLE_$required is required when other PASSWORDSTORE_GOOGLE_* vars are set",
+                    1797838656
+                );
+            }
+        }
+
+        return [
+            'class' => Multiple::class,
+            'passwordStoresConfig' => [
+                array_merge(['class' => IdBroker::class], $idBrokerStoreConfig),
+                array_merge(['class' => Google::class], $googleStoreConfig),
+            ],
+        ];
+    }
 
     /**
      * Remove secrets from a URL, or from text containing URLs, so it can be logged. A reset's uuid and a new user's

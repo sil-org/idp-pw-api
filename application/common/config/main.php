@@ -41,6 +41,11 @@ $authConfig['spPrivateKey'] ??= '';
 $personnelClass = Env::get('PERSONNEL_CLASS', 'common\components\personnel\IdBroker');
 
 $passwordStoreClass = Env::get('PASSWORDSTORE_CLASS', 'common\components\passwordStore\IdBroker');
+$passwordStoreConfig = Utils::getPasswordStoreConfig(
+    $passwordStoreClass,
+    Env::getArrayFromPrefix('PASSWORDSTORE_IDBROKER_'),
+    Env::getArrayFromPrefix('PASSWORDSTORE_GOOGLE_')
+);
 
 $idBrokerConfig = Env::getArrayFromPrefix('ID_BROKER_');
 $idBrokerConfig['validIpRanges'] = Env::getArray('ID_BROKER_validIpRanges');
@@ -197,7 +202,7 @@ return [
             ['class' => $authClass],
             $authConfig
         ),
-        'passwordStore' => ['class' => $passwordStoreClass],
+        'passwordStore' => $passwordStoreConfig,
         /*
          * i18n component must be defined in common because of unit tests that depend on it
          */
